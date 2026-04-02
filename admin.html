@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админ панель - KazakhTravel</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="nav-brand">
+                <i class="fas fa-mountain"></i>
+                <span>KazakhTravel Admin</span>
+            </a>
+            <ul class="nav-menu">
+                <li><a href="/">Сайтқа оралу</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="admin-container">
+        <div class="admin-sidebar">
+            <ul>
+                <li><a onclick="loadDashboard()" id="menuDash" class="active"><i class="fas fa-chart-line"></i> <span>Дашборд</span></a></li>
+                <li><a onclick="loadBookings()" id="menuBookings"><i class="fas fa-calendar"></i> <span>Қонақүй брондау</span></a></li>
+                <li><a onclick="loadTours()" id="menuTours"><i class="fas fa-mountain"></i> <span>Сапар брондау</span></a></li>
+                <li><a onclick="loadUsers()" id="menuUsers"><i class="fas fa-users"></i> <span>Пайдаланушылар</span></a></li>
+            </ul>
+        </div>
+        <div class="admin-main" id="adminMain">
+            <div style="text-align:center; padding:50px;">Жүктелуде...</div>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const res = await fetch('/api/auth/me');
+            if (res.ok) {
+                currentUser = await res.json();
+                if (currentUser.role !== 'admin') window.location.href = '/';
+                else loadDashboard();
+            } else {
+                window.location.href = '/login';
+            }
+        });
+
+        function setActive(id) {
+            ['menuDash','menuBookings','menuTours','menuUsers'].forEach(i => {
+                const el = document.getElementById(i);
+                if (el) el.classList.remove('active');
+            });
+            document.getElementById(id).classList.add('active');
+        }
+
+        async function loadDashboard() {
+            setActive('menuDash');
+            const main = document.getElementById('adminMain');
+            main.innerHTML = '<div style="text-align:center; padding:50px;">Жүктелуде...</div>';
+            
+            try {
+                const stats = await fetch('/api/admin/stats').then(r => r.json());
+                const bookings = await fetch('/api/admin/bookings').then(r => r.json());
+                const tours = await fetch('/api/admin/tour-bookings').then(r => r.json());
+                
+                main.innerHTML = `
+                    <div class="stats-grid">
+                        <div class="admin-card"><i class="fas fa-users"></i><h3>${stats.users || 0}</h3><p>Пайдаланушылар</p></div>
+                        <div class="admin-card"><i class="fas fa-hotel"></i><h3>${stats.hotels || 0}</h3><p>Қонақүйлер</p></div>
+                        <div class="admin-card"><i class="fas fa-calendar-check"></i><h3>${stats.bookings || 0}</h3><p>Қонақүй брондау</p></div>
+                        <div class="admin-card"><i class="fas fa-mountain"></i><h3>${stats.tours || 0}</h3><p>Сапар брондау</p></div>
+                        <div class="admin-card"><i class="fas fa-tenge-sign"></i><h3>${(stats.revenue || 0).toLocaleString()} ₸</h3><p>Жалпы табыс</p></div>
+                    </div>
+                    <div class="data-table"><h3 style="margin-bottom:16px;">📅 Соңғы қонақүй брондаулары</h3>
+                        <table><thead><tr><th>№</th><th>Қонақүй</th><th>Пайдаланушы</th><th>Күндер</th><th>Қонақ</th><th>Сома</th><th>Статус</th></tr></thead><tbody>
+                            ${bookings.slice(0,5).map(b => `<tr><td>${b.booking_number}</td><td>${b.hotel_name}</td><td>${b.user_name}</td><td>${b.check_in} → ${b.check_out}</td><td>${b.guests}</td><td>${(b.total_price||0).toLocaleString()} ₸</td><td><span class="booking-status status-${b.status}">${b.status||'күтілуде'}</span></td></tr>`).join('')}
+                            ${bookings.length === 0 ? '<tr><td colspan="7" style="text-align:center">Әзірге брондау жоқ</td></tr>' : ''}
+                        </tbody></table>
+                    </div>
+                    <div class="data-table" style="margin-top:24px;"><h3 style="margin-bottom:16px;">🗺️ Соңғы сапар брондаулары</h3>
+                        <table><thead><tr><th>№</th><th>Бағыт</th><th>Пайдаланушы</th><th>Сапар күні</th><th>Қонақ</th><th>Сома</th><th>Статус</th></tr></thead><tbody>
+                            ${tours.slice(0,5).map(t => `<tr><td>${t.booking_number}</td><td>${t.destination_name}</td><td>${t.user_name}</td><td>${t.tour_date}</td><td>${t.guests}</td><td>${(t.total_price||0).toLocaleString()} ₸</td><td><span class="booking-status status-${t.status}">${t.status||'күтілуде'}</span></td></tr>`).join('')}
+                            ${tours.length === 0 ? '<tr><td colspan="7" style="text-align:center">Әзірге сапар брондау жоқ</td></tr>' : ''}
+                        </tbody></table>
+                    </div>
+                `;
+            } catch(e) { main.innerHTML = '<div style="text-align:center;padding:50px;">Қате орын алды</div>'; }
+        }
+
+        async function loadBookings() {
+            setActive('menuBookings');
+            const main = document.getElementById('adminMain');
+            const data = await fetch('/api/admin/bookings').then(r => r.json());
+            main.innerHTML = `<div class="data-table"><h3>🏨 Барлық қонақүй брондаулары</h3>
+                <table><thead><tr><th>№</th><th>Қонақүй</th><th>Пайдаланушы</th><th>Email</th><th>Кіру/Шығу</th><th>Қонақ</th><th>Сома</th><th>Статус</th></tr></thead><tbody>
+                ${data.map(b => `<tr><td>${b.booking_number}</td><td>${b.hotel_name}</td><td>${b.user_name}</td><td>${b.user_email}</td><td>${b.check_in} → ${b.check_out}</td><td>${b.guests}</td><td>${(b.total_price||0).toLocaleString()} ₸</td><td><span class="booking-status status-${b.status}">${b.status||'күтілуде'}</span></td>${b.status||'күтілуде'}</span></td>`).join('')}
+                ${data.length === 0 ? '}<td colspan="8" style="text-align:center">Әзірге брондау жоқ</td>' : ''}
+            </tbody></table></div>`;
+        }
+
+        async function loadTours() {
+            setActive('menuTours');
+            const main = document.getElementById('adminMain');
+            const data = await fetch('/api/admin/tour-bookings').then(r => r.json());
+            main.innerHTML = `<div class="data-table"><h3>🗺️ Барлық сапар брондаулары</h3>
+                <table><thead><tr><th>№</th><th>Бағыт</th><th>Пайдаланушы</th><th>Email</th><th>Сапар күні</th><th>Қонақ</th><th>Сома</th><th>Статус</th></tr></thead><tbody>
+                ${data.map(t => `<tr><td>${t.booking_number}</td><td>${t.destination_name}</td><td>${t.user_name}</td><td>${t.user_email}</td><td>${t.tour_date}</td><td>${t.guests}</td><td>${(t.total_price||0).toLocaleString()} ₸</td><td><span class="booking-status status-${t.status}">${t.status||'күтілуде'}</span></td></tr>`).join('')}
+                ${data.length === 0 ? '<tr><td colspan="8" style="text-align:center">Әзірге сапар брондау жоқ</td></tr>' : ''}
+            </tbody></table></div>`;
+        }
+
+        async function loadUsers() {
+            setActive('menuUsers');
+            const main = document.getElementById('adminMain');
+            const data = await fetch('/api/admin/users').then(r => r.json());
+            main.innerHTML = `<div class="data-table"><h3>👥 Барлық пайдаланушылар</h3>
+                <table><thead><tr><th>ID</th><th>Аты</th><th>Email</th><th>Телефон</th><th>Рөлі</th><th>Тіркелген</th></tr></thead><tbody>
+                ${data.map(u => `<tr><td>${u.id}</td><td>${u.name}</td><td>${u.email}</td><td>${u.phone || '-'}</td><td>${u.role}</td><td>${new Date(u.created_at).toLocaleDateString()}</td></tr>`).join('')}
+                ${data.length === 0 ? '<tr><td colspan="6" style="text-align:center">Пайдаланушылар жоқ</td></tr>' : ''}
+            </tbody></table></div>`;
+        }
+    </script>
+</body>
+</html>

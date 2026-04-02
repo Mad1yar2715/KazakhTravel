@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KazakhTravel</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="nav-brand">
+                <i class="fas fa-mountain"></i>
+                <span>KazakhTravel</span>
+            </a>
+            <ul class="nav-menu">
+                <li><a href="/" class="active">Басты бет</a></li>
+                <li><a href="/hotels">Қонақүйлер</a></li>
+                <li><a href="#destinations">Бағыттар</a></li>
+            </ul>
+            <div class="nav-auth" id="navAuth">
+                <a href="/login" class="btn-login">Кіру</a>
+                <a href="/register" class="btn-register">Тіркелу</a>
+            </div>
+            <div class="hamburger">
+                <i class="fas fa-bars"></i>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-content">
+            <h1><h1 style="color:#00AEEF;">𝕂𝕒𝕫𝕒𝕜𝕙𝕋𝕣𝕒𝕧𝕖𝕝</h1></h1>
+            <p>Еліміздің ең әдемі туристік бағыттары мен қонақүйлерін табыңыз</p>
+            <div class="search-box">
+                <input type="text" id="heroSearch" placeholder="Қонақүй немесе бағыт іздеу...">
+                <button onclick="window.location.href='/hotels?search='+document.getElementById('heroSearch').value">Іздеу</button>
+            </div>
+        </div>
+    </section>
+
+    <section id="destinations" class="destinations">
+        <div class="container">
+            <div class="section-header">
+                <h2>Танымал туристік бағыттар</h2>
+                <p>Қазақстанның ең көрікті жерлері</p>
+            </div>
+            <div class="destinations-grid" id="destinationsGrid">
+                <div style="text-align:center; padding:40px;">Жүктелуде...</div>
+            </div>
+        </div>
+    </section>
+
+   <section class="features">
+    <div class="container">
+        <div class="section-header">
+            <h2>Неліктен KazakhTravel?</h2>
+            <p>Біздің артықшылықтарымыз</p>
+        </div>
+        <div class="destinations-grid">
+            <div class="destination-card" onclick="showFeatureDetails('hotels')">
+                <img src="https://dynamic-media-cdn.tripadvisor.com/media/photo-o/03/b9/1c/ea/rixos-almaty.jpg?w=900&h=500&s=1" style="height:180px">
+                <div class="destination-info">
+                    <h3>Қонақүйлер</h3>
+                    <p>Бүткіл Қазақстан бойынша</p>
+                    <div class="card-footer">
+                        <span style="color: var(--secondary); font-size:0.8rem;">Толығырақ →</span>
+                    </div>
+                </div>
+            </div>
+            <div class="destination-card" onclick="showFeatureDetails('prices')">
+                <img src="https://avatars.mds.yandex.net/i?id=deae6b52864c02cebd1741934d0d31d60b4a7f1c-9604624-images-thumbs&n=13" style="height:180px">
+                <div class="destination-info">
+                    <h3>Ең жақсы көріністер</h3>
+                    <p>Тура брондау артықшылықтары</p>
+                    <div class="card-footer">
+                        <span style="color: var(--secondary); font-size:0.8rem;">Толығырақ →</span>
+                    </div>
+                </div>
+            </div>
+            <div class="destination-card" onclick="showFeatureDetails('support')">
+                <img src="https://d1csarkz8obe9u.cloudfront.net/posterpreviews/24-7-service-design-template-ae9e763177e0154849ddc3f5c8df5496_screen.jpg?ts=1732448424" style="height:180px">
+                <div class="destination-info">
+                    <h3>24/7 Қолдау</h3>
+                    <p>Кез келген уақытта көмек</p>
+                    <div class="card-footer">
+                        <span style="color: var(--secondary); font-size:0.8rem;">Толығырақ →</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>KazakhTravel</h3>
+                    <p>Сіздің сенімді саяхат серігіңіз</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Тез сілтемелер</h3>
+                    <p><a href="/">Басты бет</a></p>
+                    <p><a href="/hotels">Қонақүйлер</a></p>
+                    <p><a href="#destinations">Бағыттар</a></p>
+                </div>
+                <div class="footer-section">
+                    <h3>Байланыс</h3>
+                    <p><i class="fas fa-phone"></i> +7 (700) 720-09-11</p>
+                    <p><i class="fas fa-envelope"></i> msynzyrbajly@gmail.com</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 KazakhTravel. Барлық құқықтар қорғалған.</p>
+            </div>
+        </div>
+    </footer>
+
+    <div id="bookingModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Қонақүй брондау</h2>
+            <form id="bookingForm">
+                <input type="hidden" id="bookingHotelId">
+                <input type="hidden" id="bookingHotelName">
+                <div class="form-group">
+                    <label>Кіру күні</label>
+                    <input type="date" id="checkIn" required>
+                </div>
+                <div class="form-group">
+                    <label>Шығу күні</label>
+                    <input type="date" id="checkOut" required>
+                </div>
+                <div class="form-group">
+                    <label>Қонақ саны</label>
+                    <select id="guests">
+                        <option value="1">1 қонақ</option>
+                        <option value="2">2 қонақ</option>
+                        <option value="3">3 қонақ</option>
+                        <option value="4">4 қонақ</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Қосымша талаптар</label>
+                    <textarea id="specialRequests" rows="2"></textarea>
+                </div>
+                <button type="submit" class="btn-submit">Брондау</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="tourBookingModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Сапарға жазылу</h2>
+            <form id="tourBookingForm">
+                <input type="hidden" id="tourDestinationId">
+                <input type="hidden" id="tourDestinationName">
+                <input type="hidden" id="tourPrice">
+                <div class="form-group">
+                    <label>Сапар күні</label>
+                    <input type="date" id="tourDate" required>
+                </div>
+                <div class="form-group">
+                    <label>Адам саны</label>
+                    <select id="tourGuests">
+                        <option value="1">1 адам</option>
+                        <option value="2">2 адам</option>
+                        <option value="3">3 адам</option>
+                        <option value="4">4 адам</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Қосымша талаптар</label>
+                    <textarea id="tourSpecialRequests" rows="2"></textarea>
+                </div>
+                <button type="submit" class="btn-submit">Сапарға жазылу</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="destinationModal" class="modal">
+        <div class="modal-content" id="destinationDetails"></div>
+    </div>
+
+<!-- Артықшылықтар модалы -->
+<div id="featureModal" class="modal">
+    <div class="modal-content" id="featureDetails" style="max-width: 500px;"></div>
+</div>
+
+    <script src="/js/script.js"></script>
+</body>
+</html>
